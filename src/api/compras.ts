@@ -30,6 +30,8 @@ export type ServicioComprado = {
   depilationComboId: string | null;
   serviceName: string | null;
   repeticion: number | null;
+  /** #36 — Es el retoque del pack (la última sesión, no se cobró). La API vieja no lo manda. */
+  esRetoque?: boolean;
   orden: number | null;
   appointmentId: string | null;
   appointmentStart: string | null;
@@ -60,6 +62,8 @@ export type Compra = {
   /** Congelada al vender: si mañana se renombra el combo, esto no cambia. */
   description: string | null;
   sessionsTotal: number | null;
+  /** #36 — El pack de esta compra tiene "la última sesión es retoque". */
+  ultimaSesionEsRetoque?: boolean;
   /** Zonas del pack de depilación; null si la compra no es de depilación. */
   zonasDelPack?: { nombre: string; cantidad: number }[] | null;
   baseAmount: number;

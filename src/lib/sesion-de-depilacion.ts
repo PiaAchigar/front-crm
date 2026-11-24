@@ -15,7 +15,9 @@ export function nombreDeLaLinea(
     const sesionesTotales = compra.sessionsTotal;
     return sesionesTotales ? `Sesión ${n} de ${sesionesTotales}` : `Sesión ${n}`;
   }
-  return s.serviceName ?? "—";
+  // #36 — la última sesión de un pack con "retoque" lo dice en vez de repetir el nombre pelado.
+  const nombre = s.serviceName ?? "—";
+  return s.esRetoque ? `${nombre} · Retoque` : nombre;
 }
 
 /** "Pierna entera, Axilas, 1 a elección". */

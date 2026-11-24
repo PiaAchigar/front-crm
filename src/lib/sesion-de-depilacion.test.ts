@@ -14,6 +14,10 @@ describe("nombreDeLaLinea", () => {
   it("una línea que no es de depilación sigue con su nombre", () => {
     expect(nombreDeLaLinea({ ...base, serviceId: "s1", serviceName: "Limpieza", depilationComboId: null }, { depilationComboId: null, sessionsTotal: 3 })).toBe("Limpieza");
   });
+  it("la última sesión de un pack con retoque se llama Retoque (#36)", () => {
+    expect(nombreDeLaLinea({ ...base, serviceId: "s1", serviceName: "Botox", depilationComboId: null, esRetoque: true }, { depilationComboId: null, sessionsTotal: 2 })).toBe("Botox · Retoque");
+    expect(nombreDeLaLinea({ ...base, serviceId: "s1", serviceName: "Botox", depilationComboId: null, esRetoque: false }, { depilationComboId: null, sessionsTotal: 2 })).toBe("Botox");
+  });
   it("sin nombre ni pack, el guión de siempre", () => {
     expect(nombreDeLaLinea({ ...base, serviceName: null, depilationComboId: null }, { depilationComboId: null, sessionsTotal: null })).toBe("—");
   });
