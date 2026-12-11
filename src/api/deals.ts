@@ -27,6 +27,8 @@ export type Agent = {
   fullName: string | null;
   email: string | null;
   nombreCorto?: string;
+  /** Bella IA. Sólo viene en `fetchAgentsConIA`. */
+  esIA?: boolean;
 };
 
 export function fetchDeals(): Promise<Deal[]> {
@@ -35,6 +37,11 @@ export function fetchDeals(): Promise<Deal[]> {
 
 export function fetchAgents(): Promise<Agent[]> {
   return apiFetch("/api/crm/deals/agents");
+}
+
+/** Con Bella IA incluida: para asignar conversaciones, no deals. */
+export function fetchAgentsConIA(): Promise<Agent[]> {
+  return apiFetch("/api/crm/deals/agents?incluirIA=1");
 }
 
 export function createDeal(data: { contactId: string; title: string }): Promise<Deal> {

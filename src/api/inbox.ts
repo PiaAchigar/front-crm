@@ -17,6 +17,8 @@ export type Conversation = {
   needsContactReview: boolean;
   lastMessageAt: string | null;
   lastMessagePreview: string | null;
+  /** Qué dejó Bella: un borrador para revisar, o el pedido de que conteste una persona. */
+  bella?: "borrador" | "persona" | null;
   createdAt: string;
 };
 
@@ -29,7 +31,7 @@ export type Message = {
 };
 
 export type ConversationDetail = {
-  conversation: Omit<Conversation, "lastMessagePreview">;
+  conversation: Omit<Conversation, "lastMessagePreview" | "bella">;
   messages: Message[];
   oldestCursor: string | null;
   newestCursor: string | null;
@@ -84,10 +86,11 @@ export function createConversation(data: {
   return apiFetch("/api/crm/conversations", { method: "POST", body: JSON.stringify(data) });
 }
 
-export function sendMessage(id: string, content: string): Promise<Message> {
+/** `draftId`: el borrador de Bella que se envía, tal cual o editado. */
+export function sendMessage(id: string, content: string, draftId?: string): Promise<Message> {
   return apiFetch(`/api/crm/conversations/${id}/messages`, {
     method: "POST",
-    body: JSON.stringify({ content }),
+    body: JSON.stringify({ content, draftId }),
   });
 }
 

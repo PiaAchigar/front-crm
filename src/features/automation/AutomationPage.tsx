@@ -4,6 +4,7 @@ import type { Rule } from "../../api/automations";
 import { ACTION_LABELS, TRIGGERS } from "./automation.config";
 import { can } from "../../lib/permissions";
 import { useCrmSession } from "../../lib/session";
+import { BellaPanel } from "./BellaPanel";
 import { FaqList } from "./FaqList";
 import { RuleFormModal } from "./RuleFormModal";
 import { RunLog } from "./RunLog";
@@ -16,7 +17,7 @@ function triggerLabel(v: string | null) {
 export function AutomationPage() {
   const { role } = useCrmSession();
   const canManage = can(role, "crm", "manage");
-  const [tab, setTab] = useState<"reglas" | "registro" | "faqs">("reglas");
+  const [tab, setTab] = useState<"reglas" | "registro" | "faqs" | "bella">("reglas");
   const [editing, setEditing] = useState<Rule | null>(null);
   const [creating, setCreating] = useState(false);
   const { data: rules = [], isLoading, isError } = useRules();
@@ -34,6 +35,14 @@ export function AutomationPage() {
             onClick={() => setTab("reglas")}
           >
             Reglas
+          </button>
+          <button
+            className={`rounded-full px-4 py-1.5 text-sm ${
+              tab === "bella" ? "bg-primary text-white" : "text-ink-soft hover:bg-surface-high"
+            }`}
+            onClick={() => setTab("bella")}
+          >
+            Bella IA
           </button>
           <button
             className={`rounded-full px-4 py-1.5 text-sm ${
@@ -68,7 +77,9 @@ export function AutomationPage() {
         )}
       </div>
 
-      {tab === "registro" ? (
+      {tab === "bella" ? (
+        <BellaPanel canManage={canManage} />
+      ) : tab === "registro" ? (
         <RunLog />
       ) : tab === "faqs" ? (
         <FaqList canManage={canManage} />

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchAgents } from "../../api/deals";
+import { fetchAgentsConIA } from "../../api/deals";
 import type { Condition, Rule, RuleInput } from "../../api/automations";
 import {
   ACTION_LABELS,
@@ -19,7 +19,7 @@ import { useCreateRule, useUpdateRule } from "./useAutomations";
 export function RuleFormModal({ rule, onClose }: { rule: Rule | null; onClose: () => void }) {
   const create = useCreateRule();
   const update = useUpdateRule();
-  const { data: agents = [] } = useQuery({ queryKey: ["agents"], queryFn: fetchAgents });
+  const { data: agents = [] } = useQuery({ queryKey: ["agents", "conIA"], queryFn: fetchAgentsConIA });
 
   const [name, setName] = useState(rule?.name ?? "");
   const [triggerType, setTriggerType] = useState<TriggerType>(rule?.triggerType ?? "incoming_message");
@@ -41,8 +41,12 @@ export function RuleFormModal({ rule, onClose }: { rule: Rule | null; onClose: (
   }
 
   const agentOptions = useMemo(
-    () => agents.map((a) => ({ id: a.id, label: a.nombreCorto || a.fullName || a.email || a.id })),
-    [agents],
+    () =>
+      agents
+        // Bella contesta conversaciones; un deal no se le asigna.
+        .filter((a) => !a.esIA || triggerType === "incoming_message")
+        .map((a) => ({ id: a.id, label: a.nombreCorto || a.fullName || a.email || a.id })),
+    [agents, triggerType],
   );
 
   function save() {

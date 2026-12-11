@@ -21,7 +21,7 @@ const msg: api.Message = {
 describe("ConversationThread — mensaje duplicado", () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    vi.spyOn(deals, "fetchAgents").mockResolvedValue([]);
+    vi.spyOn(deals, "fetchAgentsConIA").mockResolvedValue([]);
     vi.spyOn(api, "fetchConversation").mockResolvedValue({
       conversation: {
         id: "C1", contactId: null, contactName: "Ana", contactPhone: null, contactEmail: null,
@@ -61,11 +61,11 @@ describe("ConversationThread — mensaje duplicado", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(5100);
     });
-    expect(screen.getAllByText("Hola, ¿cómo estás?")).toHaveLength(1);
+    expect(screen.getAllByText("Hola, ¿cómo estás?", { ignore: "textarea" })).toHaveLength(1);
     await act(async () => {
       resolverEnvio(msg);
     });
-    expect(screen.getAllByText("Hola, ¿cómo estás?")).toHaveLength(1);
+    expect(screen.getAllByText("Hola, ¿cómo estás?", { ignore: "textarea" })).toHaveLength(1);
   });
 });
 
@@ -81,7 +81,7 @@ describe("ConversationThread — + Guardar cliente", () => {
     } as api.ConversationDetail;
   }
   function montar(contactName: string | null, compartenNumero: { id: string; name: string | null }[] = []) {
-    vi.spyOn(deals, "fetchAgents").mockResolvedValue([]);
+    vi.spyOn(deals, "fetchAgentsConIA").mockResolvedValue([]);
     vi.spyOn(api, "fetchConversation").mockResolvedValue(conv(contactName));
     vi.spyOn(api, "fetchMessagesAfter").mockResolvedValue({ messages: [], newestCursor: null });
     vi.spyOn(contacts, "fetchVinculos").mockResolvedValue({

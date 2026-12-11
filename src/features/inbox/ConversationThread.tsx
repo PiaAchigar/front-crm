@@ -2,11 +2,12 @@ import { etiquetaAgente } from "../../lib/etiqueta-agente";
 import { candidatosPorRevisar } from "./candidatosPorRevisar";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchAgents } from "../../api/deals";
+import { fetchAgentsConIA } from "../../api/deals";
 import { fetchMessagesAfter, fetchMessagesBefore, type Message } from "../../api/inbox";
 import { CANAL_WEB, metaDeCanal } from "./canal";
 import { ResponderFueraDelInbox } from "./ResponderFueraDelInbox";
 import { useVinculos } from "../contacts/useContacts";
+import { BorradorDeBella } from "./BorradorDeBella";
 import { BarraPorRevisar } from "./BarraPorRevisar";
 import { useConversation, useSendMessage, useUpdateConversation } from "./useInbox";
 import { GuardarClienteModal, sinNombre } from "./GuardarClienteModal";
@@ -25,11 +26,14 @@ export function ConversationThread({
   onResolved?: (conversationId: string) => void;
 }) {
   const { data, isLoading, isError } = useConversation(conversationId);
-  const { data: agents = [] } = useQuery({ queryKey: ["agents"], queryFn: fetchAgents });
+  const { data: agents = [] } = useQuery({ queryKey: ["agents", "conIA"], queryFn: fetchAgentsConIA });
   const send = useSendMessage();
   const update = useUpdateConversation();
   const [guardando, setGuardando] = useState(false);
   const [draft, setDraft] = useState("");
+  /** El borrador de Bella que se pasó al campo de texto para editarlo. */
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const campoRef = useRef<HTMLTextAreaElement>(null);
   const porRevisar = data?.conversation.needsContactReview === true;
   const contactId = data?.conversation.contactId ?? null;
   const { data: vinculos } = useVinculos(porRevisar ? contactId : null);
@@ -51,6 +55,7 @@ export function ConversationThread({
     setOldestCursor(null);
     setNewestCursor(null);
     setHasMoreOlder(false);
+    setEditandoId(null);
   }, [conversationId]);
 
   // Siembra el estado local desde la carga inicial de la conversación. Solo
@@ -126,16 +131,27 @@ export function ConversationThread({
 
   const { conversation } = data;
   const meta = metaDeCanal(conversation.channel);
+  const esDeBella = agents.some((a) => a.esIA && a.id === conversation.assignedAgentId);
 
   function submit() {
+    enviar(draft, editandoId ?? undefined);
+  }
+
+  function enviar(texto: string, draftId?: string) {
     if (send.isPending) return;
-    const content = draft.trim();
+    const content = texto.trim();
     if (!content) return;
+    const desdeElCampo = !draftId || draftId === editandoId;
     send.mutate(
-      { id: conversationId, content },
+      { id: conversationId, content, draftId },
       {
+        // Si el borrador venció (entró otro mensaje, o ya lo mandó alguien), el
+        // texto queda en el campo y se puede mandar como un mensaje común.
+        onError: () => setEditandoId(null),
         onSuccess: (msg) => {
-          setDraft("");
+          // Enviar el borrador directo no pisa lo que se esté escribiendo a mano.
+          if (desdeElCampo) setDraft("");
+          setEditandoId(null);
           // El polling pudo traerlo antes de que vuelva el envío: no repetirlo.
           setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
           setNewestCursor(`${msg.createdAt}_${msg.id}`);
@@ -241,7 +257,7 @@ export function ConversationThread({
                   mine ? "self-end bg-primary text-white" : "self-start bg-surface-high text-ink"
                 }`}
               >
-                {m.content}
+                <span className="whitespace-pre-wrap">{m.content}</span>
                 {m.mediaUrl && (
                   <a
                     href={m.mediaUrl}
@@ -268,16 +284,37 @@ export function ConversationThread({
           }
         />
       )}
+      {esDeBella && conversation.channel !== CANAL_WEB && (
+        <BorradorDeBella
+          key={conversationId}
+          conversationId={conversationId}
+          canEdit={canEdit}
+          enviando={send.isPending}
+          editandoId={editandoId}
+          onEnviar={(b) => enviar(b.content ?? "", b.id)}
+          onEditar={(b) => {
+            setDraft(b.content ?? "");
+            setEditandoId(b.id);
+            campoRef.current?.focus();
+          }}
+        />
+      )}
       {canEdit && conversation.channel !== CANAL_WEB && (
         <div className="border-t border-surface-high p-3">
           <div className="flex gap-2">
-            <input
-              className="flex-1 rounded border border-surface-highest bg-surface px-3 py-2 text-sm"
+            <textarea
+              ref={campoRef}
+              rows={Math.min(6, draft.split("\n").length + Math.floor(draft.length / 80))}
+              className="flex-1 resize-none rounded border border-surface-highest bg-surface px-3 py-2 text-sm"
               placeholder="Escribí un mensaje…"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") submit();
+                // Shift+Enter baja de renglón.
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  submit();
+                }
               }}
             />
             <button

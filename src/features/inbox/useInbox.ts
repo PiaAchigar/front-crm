@@ -43,8 +43,10 @@ export function useCreateConversation() {
 export function useSendMessage() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, content }: { id: string; content: string }) => sendMessage(id, content),
-    onSuccess: () => {
+    mutationFn: ({ id, content, draftId }: { id: string; content: string; draftId?: string }) =>
+      draftId ? sendMessage(id, content, draftId) : sendMessage(id, content),
+    onSettled: (_r, _e, { id }) => {
+      qc.invalidateQueries({ queryKey: ["borrador", id] });
       qc.invalidateQueries({ queryKey: ["conversations"] });
     },
   });
@@ -62,6 +64,7 @@ export function useUpdateConversation() {
     }) => updateConversation(id, data),
     onSuccess: (_res, { id }) => {
       qc.invalidateQueries({ queryKey: ["conversation", id] });
+      qc.invalidateQueries({ queryKey: ["borrador", id] });
       qc.invalidateQueries({ queryKey: ["conversations"] });
     },
   });
