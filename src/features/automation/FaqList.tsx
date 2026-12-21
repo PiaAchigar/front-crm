@@ -16,6 +16,10 @@ export function FaqList({ canManage }: { canManage: boolean }) {
 
   return (
     <div className="flex flex-col gap-2">
+      <p className="rounded-xl border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">
+        🤖 Bella lee las FAQs activas para contestarles a las clientas, y puede copiar la respuesta tal cual.
+        Escribila como se la dirías a una clienta, con datos que estén al día. Las inactivas no las lee.
+      </p>
       {canManage && (
         <div className="flex justify-end">
           <button
