@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { AutomationFaq } from "../../api/automationFaqs";
 import { FaqFormModal } from "./FaqFormModal";
+import { SugeridasPorBella } from "./SugeridasPorBella";
 import { useAutomationFaqs, useDeleteAutomationFaq, useUpdateAutomationFaq } from "./useAutomationFaqs";
 
 export function FaqList({ canManage }: { canManage: boolean }) {
@@ -20,6 +21,7 @@ export function FaqList({ canManage }: { canManage: boolean }) {
         🤖 Bella lee las FAQs activas para contestarles a las clientas, y puede copiar la respuesta tal cual.
         Escribila como se la dirías a una clienta, con datos que estén al día. Las inactivas no las lee.
       </p>
+      {canManage && <SugeridasPorBella />}
       {canManage && (
         <div className="flex justify-end">
           <button
