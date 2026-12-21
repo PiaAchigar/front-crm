@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchBellaConfig, updateBellaConfig } from "../../api/bella";
+import { ComoDecideBella } from "./ComoDecideBella";
 
 const CUANDO = "{cuándo}";
 
@@ -105,6 +106,7 @@ export function BellaPanel({ canManage }: { canManage: boolean }) {
         )}
       </section>
       {guardar.isError && <p className="text-sm text-red-600">{(guardar.error as Error).message}</p>}
+      <ComoDecideBella />
     </div>
   );
 }

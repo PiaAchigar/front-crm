@@ -46,4 +46,12 @@ describe("panel de Bella", () => {
     expect((await screen.findByLabelText<HTMLInputElement>("Bella activa")).disabled).toBe(true);
     expect(screen.queryByRole("button", { name: "Guardar texto" })).toBeNull();
   });
+
+  it("explica cómo decide Bella", async () => {
+    const { user } = montar();
+    await user.click(await screen.findByText("Cómo decide Bella"));
+    expect(screen.getByText("Cómo ofrece turnos")).toBeVisible();
+    expect(screen.getByText(/primeros 3 días que tienen lugar/)).toBeVisible();
+    expect(screen.getByText("Cuándo pasa la charla a una persona")).toBeVisible();
+  });
 });
