@@ -54,4 +54,12 @@ describe("panel de Bella", () => {
     expect(screen.getByText(/primeros 3 días que tienen lugar/)).toBeVisible();
     expect(screen.getByText("Cuándo pasa la charla a una persona")).toBeVisible();
   });
+
+  it("explica la reserva de 24 h y cuándo deriva sin reservar", async () => {
+    const { user } = montar();
+    await user.click(await screen.findByText("Cómo decide Bella"));
+    expect(screen.getByText("Cómo reserva")).toBeVisible();
+    expect(screen.getByText(/reserva de 24 horas/)).toBeVisible();
+    expect(screen.getByText(/depilación definitiva, para otra persona/)).toBeVisible();
+  });
 });

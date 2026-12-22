@@ -20,13 +20,23 @@ const APARTADOS: { titulo: string; puntos: string[] }[] = [
       "Si pide \"a la mañana\", son horarios antes de las 13:00; \"a la tarde\", desde las 13:00. Si pide una hora puntual, da los 3 horarios más cercanos.",
       "Si para lo que pidió no hay lugar, ofrece lo más cercano y se lo aclara.",
       "Los días y horarios los escribe el sistema leyendo la Agenda, no la IA. Igual, antes de enviar fijate que sigan libres.",
-      "Todavía no agenda: cuando la clienta elige un turno, pasa la charla a una persona con el servicio, el día, la hora y la profesional.",
+    ],
+  },
+  {
+    titulo: "Cómo reserva",
+    puntos: [
+      "Cuando la clienta elige un turno libre, el borrador propone una reserva de 24 horas. Arriba del texto dice qué se va a reservar.",
+      "La reserva se crea recién al enviar el borrador (también si lo editaste). Si lo descartás, no se reserva nada.",
+      "Si la clienta no tiene ficha, Bella le pide nombre y apellido y la crea. En la Agenda aparece el aviso de ficha nueva, para revisar que no esté repetida.",
+      "En la Agenda la reserva se ve en lila con la etiqueta \"🤖 Bella IA\". Desde el turno, \"Ver conversación\" abre la charla. Se confirma con \"Confirmar reserva\", como cualquier otra; si nadie la confirma, se cae a las 24 horas.",
+      "Si justo alguien ocupó ese horario, no se envía nada: Bella arma otro borrador pidiendo disculpas y ofreciendo lo que queda libre.",
+      "No reserva si es depilación definitiva, para otra persona, si el WhatsApp lo usan varias personas o si ya tiene una reserva de Bella: pasa la charla a una persona.",
     ],
   },
   {
     titulo: "Cuándo pasa la charla a una persona",
     puntos: [
-      "Cuando la clienta elige un turno, o quiere cambiar o cancelar uno.",
+      "Cuando la clienta quiere cambiar o cancelar un turno, o elige un turno que Bella no puede reservar (ver arriba).",
       "Cuando el servicio no tiene la duración o la profesional cargadas, no hay lugar en 30 días o la fecha está a más de 90 días.",
       "Cuando hay embarazo, medicación, una enfermedad, una reacción o cualquier duda médica.",
       "Cuando hay una queja, un tema de pagos, saldos o deudas, o la clienta pide hablar con una persona.",

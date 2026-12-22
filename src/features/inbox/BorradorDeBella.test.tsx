@@ -18,6 +18,7 @@ const CONFIG: bella.BellaConfig = {
 };
 const BORRADOR: bella.Borrador = {
   id: "D1", status: "pending", content: "Sale $14.000 💕", needsHuman: false, reason: null, warnings: [],
+  reservation: null,
 };
 
 function montar(b: Partial<bella.Borrador> | null, { asignada = "B", config = CONFIG } = {}) {
@@ -75,6 +76,26 @@ describe("borrador de Bella en el hilo", () => {
     await screen.findByText(/ya no está vigente/);
     await user.click(screen.getByRole("button", { name: "Enviar" }));
     expect(enviar).toHaveBeenLastCalledWith("C1", "Sale $14.000 💕");
+  });
+
+  it("muestra la reserva que se crea al enviar", async () => {
+    montar({ reservation: { etiqueta: "Consulta de Cosmetología · Lunes 14/12 13:00 · Tamara" } });
+    expect(
+      await screen.findByText("🤖 Al enviar, se reserva: Consulta de Cosmetología · Lunes 14/12 13:00 · Tamara · vence en 24 h"),
+    ).toBeVisible();
+  });
+
+  it("sin reserva no muestra la línea", async () => {
+    montar({});
+    await screen.findByText(/la clienta todavía no lo ve/);
+    expect(screen.queryByText(/Al enviar, se reserva/)).toBeNull();
+  });
+
+  it("si el horario se ocupó, muestra el aviso", async () => {
+    const { enviar, user } = montar({ reservation: { etiqueta: "x" } });
+    enviar.mockRejectedValueOnce(new ApiError(409, "Ese horario se ocupó recién: Bella armó otro borrador con disculpas."));
+    await user.click(await screen.findByRole("button", { name: "Enviar borrador" }));
+    expect(await screen.findByText(/Bella armó otro borrador con disculpas/)).toBeVisible();
   });
 
   it("si pide una persona y no hay texto, dice el motivo y no ofrece enviar", async () => {

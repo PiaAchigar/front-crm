@@ -99,6 +99,9 @@ export function BorradorDeBella({
       ) : (
         <p className="text-xs font-semibold">🤖 Borrador de Bella: la clienta todavía no lo ve</p>
       )}
+      {b.reservation && (
+        <p className="mt-1 text-xs font-semibold">🤖 Al enviar, se reserva: {b.reservation.etiqueta} · vence en 24 h</p>
+      )}
       {b.content && <p className="mt-1 whitespace-pre-wrap">{b.content}</p>}
       {b.warnings.map((w) => (
         <p key={w} className="mt-1 text-xs text-amber-800">

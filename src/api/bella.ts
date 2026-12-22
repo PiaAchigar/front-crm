@@ -9,6 +9,8 @@ export type Borrador = {
   needsHuman: boolean;
   reason: string | null;
   warnings: string[];
+  /** La reserva de 24 h que se crea al enviar. La línea la escribe el sistema. */
+  reservation: { etiqueta: string } | null;
 };
 
 export type BellaConfig = {
