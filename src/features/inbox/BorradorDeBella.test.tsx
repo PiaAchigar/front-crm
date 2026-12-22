@@ -98,6 +98,16 @@ describe("borrador de Bella en el hilo", () => {
     expect(await screen.findByText(/Bella armó otro borrador con disculpas/)).toBeVisible();
   });
 
+  it("si falla el envío de un borrador editado que reservaba, el texto no queda para mandarlo a mano", async () => {
+    const { enviar, user } = montar({ reservation: { etiqueta: "x" }, content: "Te reservé el lunes" });
+    enviar.mockRejectedValueOnce(new ApiError(409, "Ese horario se ocupó recién: Bella armó otro borrador con disculpas."));
+    await user.click(await screen.findByRole("button", { name: "Editar" }));
+    await user.type(screen.getByPlaceholderText(/escrib/i), " 😊");
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
+    await screen.findByText(/Bella armó otro borrador con disculpas/);
+    expect(screen.getByPlaceholderText<HTMLTextAreaElement>(/escrib/i).value).toBe("");
+  });
+
   it("si pide una persona y no hay texto, dice el motivo y no ofrece enviar", async () => {
     montar({ needsHuman: true, content: null, reason: "Consulta médica" });
     await screen.findByText(/pide que conteste una persona: Consulta médica/);

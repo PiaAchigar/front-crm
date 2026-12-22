@@ -33,6 +33,9 @@ export function ConversationThread({
   const [draft, setDraft] = useState("");
   /** El borrador de Bella que se pasó al campo de texto para editarlo. */
   const [editandoId, setEditandoId] = useState<string | null>(null);
+  /** El borrador que se edita proponía una reserva: si su envío falla, el
+   *  "te reservé…" no puede quedar en el campo para mandarlo a mano. */
+  const [editandoConReserva, setEditandoConReserva] = useState(false);
   const campoRef = useRef<HTMLTextAreaElement>(null);
   const porRevisar = data?.conversation.needsContactReview === true;
   const contactId = data?.conversation.contactId ?? null;
@@ -146,8 +149,13 @@ export function ConversationThread({
       { id: conversationId, content, draftId },
       {
         // Si el borrador venció (entró otro mensaje, o ya lo mandó alguien), el
-        // texto queda en el campo y se puede mandar como un mensaje común.
-        onError: () => setEditandoId(null),
+        // texto queda en el campo y se puede mandar como un mensaje común. Si
+        // reservaba, no: sin la reserva ese texto le promete algo falso.
+        onError: () => {
+          if (draftId && draftId === editandoId && editandoConReserva) setDraft("");
+          setEditandoId(null);
+          setEditandoConReserva(false);
+        },
         onSuccess: (msg) => {
           // Enviar el borrador directo no pisa lo que se esté escribiendo a mano.
           if (desdeElCampo) setDraft("");
@@ -295,6 +303,7 @@ export function ConversationThread({
           onEditar={(b) => {
             setDraft(b.content ?? "");
             setEditandoId(b.id);
+            setEditandoConReserva(!!b.reservation);
             campoRef.current?.focus();
           }}
         />
